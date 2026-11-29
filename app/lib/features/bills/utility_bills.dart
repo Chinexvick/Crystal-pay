@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/inputs.dart';
 import '../../data/catalog.dart';
 import '../../data/models.dart';
@@ -511,7 +512,7 @@ class _BundleScreenState extends ConsumerState<_BundleScreen> {
           Text('Select package', style: T.h3),
           const Gap(12),
           if (async.isLoading)
-            const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator(strokeWidth: 2.4, color: C.primary)))
+            const RowsSkeleton(count: 4, padding: EdgeInsets.zero).sized()
           else if (async.hasError || list.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),

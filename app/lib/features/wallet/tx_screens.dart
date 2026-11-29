@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../data/models.dart';
 import '../../data/state.dart';
 import 'tx_widgets.dart';
@@ -362,7 +363,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     Text(money2(outSum), style: T.money.copyWith(fontSize: 13.5)),
                   ]),
                   const Gap(12),
-                  if (list.isEmpty)
+                  if (!ref.watch(walletProvider).loaded)
+                    const Shimmer(child: Column(children: [Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow()), Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow()), Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow()), Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow()), Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow())]))
+                  else if (list.isEmpty)
                     const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: EmptyState(icon: PhosphorIconsDuotone.receipt, title: 'No transactions', message: 'Nothing matches these filters for this month.'))
                   else
                     for (var i = 0; i < list.length; i++) TxRow(list[i], last: i == list.length - 1),

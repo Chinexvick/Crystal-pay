@@ -12,6 +12,7 @@ import '../../core/security/validators.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/inputs.dart';
 import '../../data/state.dart';
 import '../../api/api_client.dart';
@@ -50,7 +51,7 @@ class _BankPickerState extends ConsumerState<_BankPicker> {
             ),
             Expanded(
               child: banks.when(
-                loading: () => const Center(child: CircularProgressIndicator(color: C.primary)),
+                loading: () => const RowsSkeleton(count: 9, card: false, padding: EdgeInsets.symmetric(horizontal: Sp.page, vertical: 8)),
                 error: (_, _) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Text('Could not load banks'),
                   const Gap(8),

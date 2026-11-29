@@ -6,7 +6,7 @@ import '../core/widgets/buttons.dart';
 import 'theme.dart';
 
 /// Four-tab bottom bar from the approved designs: Home · Shop · Bills · More.
-/// The active tab is purple with a short underline beneath its label.
+/// Floating pill: the active tab fills with brand purple and shows its label.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -23,26 +23,35 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: shell,
       extendBody: false,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: C.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: [BoxShadow(color: const Color(0xFF3B1A8C).withValues(alpha: .08), blurRadius: 24, offset: const Offset(0, -4))],
-        ),
+      bottomNavigationBar: ColoredBox(
+        color: C.bg,
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: 66,
-            child: Row(children: [
-              for (var i = 0; i < _items.length; i++)
-                Expanded(
-                  child: _NavButton(
-                    item: _items[i],
-                    selected: shell.currentIndex == i,
-                    onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-                  ),
-                ),
-            ]),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+            child: Container(
+              height: 64,
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: C.surface,
+                borderRadius: BorderRadius.circular(34),
+                border: Border.all(color: C.border),
+                boxShadow: [BoxShadow(color: const Color(0xFF3B1A8C).withValues(alpha: .10), blurRadius: 22, offset: const Offset(0, 8))],
+              ),
+              child: LayoutBuilder(builder: (context, c) {
+                final selW = c.maxWidth * .36;
+                final otherW = (c.maxWidth - selW) / (_items.length - 1);
+                return Row(children: [
+                  for (var i = 0; i < _items.length; i++)
+                    _NavButton(
+                      item: _items[i],
+                      selected: shell.currentIndex == i,
+                      width: shell.currentIndex == i ? selW : otherW,
+                      onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                    ),
+                ]);
+              }),
+            ),
           ),
         ),
       ),
@@ -58,14 +67,14 @@ class _NavItem {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.item, required this.selected, required this.onTap});
+  const _NavButton({required this.item, required this.selected, required this.width, required this.onTap});
   final _NavItem item;
   final bool selected;
+  final double width;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? C.primary : const Color(0xFF8A85A3);
     return Semantics(
       selected: selected,
       button: true,
@@ -73,21 +82,24 @@ class _NavButton extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         haptic: true,
-        scale: .92,
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const SizedBox(height: 4),
-          PhosphorIcon(selected ? item.activeIcon : item.icon, size: 25, color: color),
-          const SizedBox(height: 4),
-          Text(item.label, style: TextStyle(fontFamily: T.family, fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: color)),
-          const SizedBox(height: 5),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            width: selected ? 34 : 0,
-            height: 3,
-            decoration: BoxDecoration(color: C.primary, borderRadius: BorderRadius.circular(2)),
+        scale: .94,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          width: width,
+          height: 50,
+          decoration: BoxDecoration(color: selected ? C.primary : Colors.transparent, borderRadius: BorderRadius.circular(26)),
+          alignment: Alignment.center,
+          child: ClipRect(
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              PhosphorIcon(selected ? item.activeIcon : item.icon, size: 23, color: selected ? Colors.white : const Color(0xFF8A85A3)),
+              if (selected) ...[
+                const SizedBox(width: 7),
+                Flexible(child: Text(item.label, maxLines: 1, overflow: TextOverflow.clip, style: const TextStyle(fontFamily: T.family, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white))),
+              ],
+            ]),
           ),
-        ]),
+        ),
       ),
     );
   }

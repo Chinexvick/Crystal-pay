@@ -24,6 +24,8 @@ PhosphorIconData txIcon(TxKind k) => switch (k) {
       TxKind.subscription => PhosphorIconsDuotone.storefront,
       TxKind.transfer => PhosphorIconsDuotone.paperPlaneTilt,
       TxKind.cctTopup => PhosphorIconsDuotone.coins,
+      TxKind.flight => PhosphorIconsDuotone.paperPlaneTilt,
+      TxKind.hotel => PhosphorIconsDuotone.buildings,
     };
 
 /// One transaction line (icon · title · date · amount · status).

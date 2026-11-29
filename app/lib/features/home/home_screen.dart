@@ -9,6 +9,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/brand.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../data/account.dart';
 import '../../data/catalog.dart';
 import '../../data/models.dart';
@@ -187,43 +188,81 @@ class _BalanceStrip extends ConsumerWidget {
     final hidden = ref.watch(balanceHiddenProvider);
     return Pressable(
       onTap: () => context.push('/wallet'),
-      scale: .985,
+      scale: .99,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.border), boxShadow: softShadow(.05)),
-        child: Row(children: [
-          const IconTile('wallet', size: 46, bg: C.tint),
-          const HGap(12),
-          Expanded(
+        decoration: BoxDecoration(gradient: C.deepGradient, borderRadius: BorderRadius.circular(26), boxShadow: [BoxShadow(color: C.primary.withValues(alpha: .28), blurRadius: 26, offset: const Offset(0, 12))]),
+        clipBehavior: Clip.antiAlias,
+        child: CustomPaint(
+          painter: _CardTexture(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Wallet Balance', style: T.small.copyWith(fontSize: 12)),
-              const Gap(2),
               Row(children: [
-                Flexible(child: Text(hidden ? '₦ ••••••' : money2(w.balance), maxLines: 1, overflow: TextOverflow.ellipsis, style: T.moneyOf(19))),
+                Text('Wallet balance', style: T.smallM.copyWith(color: Colors.white.withValues(alpha: .8))),
                 const HGap(8),
                 Pressable(
                   onTap: () => ref.read(balanceHiddenProvider.notifier).toggle(),
-                  child: Padding(padding: const EdgeInsets.all(2), child: PhosphorIcon(hidden ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye, size: 17, color: C.muted)),
+                  child: Padding(padding: const EdgeInsets.all(2), child: PhosphorIcon(hidden ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye, size: 17, color: Colors.white.withValues(alpha: .85))),
                 ),
+                const Spacer(),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(20)), child: Text('NGN', style: T.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: .8))),
+              ]),
+              const Gap(8),
+              if (!w.loaded)
+                const Shimmer(child: Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Bone(w: 190, h: 34, r: 10, dark: true)))
+              else
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(hidden ? '₦ ••••••••' : money2(w.balance), style: T.moneyOf(34, color: Colors.white))),
+              const Gap(18),
+              Row(children: [
+                Expanded(child: _CardAction(PhosphorIconsBold.plus, 'Add money', () => context.push('/wallet/add'))),
+                Expanded(child: _CardAction(PhosphorIconsBold.paperPlaneTilt, 'Send', () => context.push('/send'))),
+                Expanded(child: _CardAction(PhosphorIconsBold.arrowUpRight, 'Withdraw', () => context.push('/wallet/withdraw'))),
+                Expanded(child: _CardAction(PhosphorIconsRegular.clockCounterClockwise, 'History', () => context.push('/transactions'))),
               ]),
             ]),
           ),
-          Pressable(
-            onTap: () => context.push('/wallet/add'),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: C.primary, borderRadius: BorderRadius.circular(999)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const PhosphorIcon(PhosphorIconsBold.plus, size: 13, color: Colors.white),
-                const HGap(5),
-                Text('Add Money', style: T.label.copyWith(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
-              ]),
-            ),
-          ),
-        ]),
+        ),
       ),
     );
   }
+}
+
+class _CardAction extends StatelessWidget {
+  const _CardAction(this.icon, this.label, this.onTap);
+  final PhosphorIconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onTap: onTap,
+        haptic: true,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 44, height: 44, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Center(child: PhosphorIcon(icon, size: 19, color: C.primaryDark))),
+          const Gap(7),
+          Text(label, style: T.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11.5)),
+        ]),
+      );
+}
+
+/// Fine concentric rings and a soft glow: gives the card depth without a photo.
+class _CardTexture extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: .09);
+    final c = Offset(s.width * .95, -s.height * .05);
+    for (var i = 1; i <= 7; i++) {
+      canvas.drawCircle(c, 26.0 * i + 10, ring);
+    }
+    canvas.drawCircle(Offset(s.width * .05, s.height * 1.05), s.height * .5, Paint()..color = Colors.white.withValues(alpha: .05));
+    final glow = Paint()..shader = RadialGradient(colors: [const Color(0xFFCB3CF0).withValues(alpha: .28), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(s.width * .85, s.height * .15), radius: s.height * .6));
+    canvas.drawRect(Offset.zero & s, glow);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 // ───────────────────────── Quick actions ─────────────────────────
@@ -236,6 +275,7 @@ class _QuickActions extends StatelessWidget {
       ('Shop\nMarketplace', 'shop', () => context.go('/shop')),
       ('Buy Land\n& Property', 'houses', () => context.go('/shop?cat=houses')),
       ('Pay\nBills', 'bills', () => context.go('/bills')),
+      ('Flights\n& Hotels', 'travel', () => context.push('/travel')),
       ('More\nServices', 'more', () => showServicesSheet(context)),
     ];
     return Container(
@@ -267,6 +307,8 @@ Future<void> showServicesSheet(BuildContext context) {
   final items = <(String, String, String, bool)>[
     ('Send Money', 'send', '/send', false),
     ('Add Money', 'wallet', '/wallet/add', false),
+    ('Flights', 'travel', '/travel', false),
+    ('Hotels', 'travel', '/travel?tab=1', false),
     ('Sell an Item', 'store', '/sell', false),
     ('Cart', 'cart', '/cart', false),
     ('Seller Plans', 'crown', '/plans', false),

@@ -194,7 +194,25 @@ class Icon3D extends StatelessWidget {
   final String name;
   final double size;
   @override
-  Widget build(BuildContext context) => Image.asset('assets/icons3d/$name.webp', width: size, height: size, filterQuality: FilterQuality.medium, gaplessPlayback: true);
+  Widget build(BuildContext context) => name == 'travel' ? _TravelGlyph(size) : Image.asset('assets/icons3d/$name.webp', width: size, height: size, filterQuality: FilterQuality.medium, gaplessPlayback: true);
+}
+
+/// Flights and hotels tile, drawn to sit next to the 3D set.
+class _TravelGlyph extends StatelessWidget {
+  const _TravelGlyph(this.size);
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * .3),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8B5CF6), Color(0xFF4B10CC)]),
+          boxShadow: [BoxShadow(color: C.primary.withValues(alpha: .35), blurRadius: size * .22, offset: Offset(0, size * .1))],
+        ),
+        child: Transform.rotate(angle: -0.6, child: Icon(Icons.flight_rounded, color: Colors.white, size: size * .56)),
+      );
 }
 
 /// Bill service icon (same 3D set).
@@ -362,7 +380,10 @@ class SheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final mq = MediaQuery.of(context);
+    // Keyboard open: sit on top of it. Otherwise keep clear of the system
+    // navigation bar (3-button phones draw it over the sheet).
+    final bottom = mq.viewInsets.bottom > 0 ? mq.viewInsets.bottom : mq.viewPadding.bottom;
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: Column(mainAxisSize: MainAxisSize.min, children: [

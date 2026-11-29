@@ -36,11 +36,12 @@ class InsufficientFunds implements Exception {
 }
 
 class WalletState {
-  const WalletState({required this.balance, required this.txs, this.cashback = 0});
+  const WalletState({required this.balance, required this.txs, this.cashback = 0, this.loaded = false});
+  final bool loaded;
   final num balance;
   final List<Tx> txs;
   final num cashback;
-  WalletState copyWith({num? balance, List<Tx>? txs, num? cashback}) => WalletState(balance: balance ?? this.balance, txs: txs ?? this.txs, cashback: cashback ?? this.cashback);
+  WalletState copyWith({num? balance, List<Tx>? txs, num? cashback, bool? loaded}) => WalletState(balance: balance ?? this.balance, txs: txs ?? this.txs, cashback: cashback ?? this.cashback, loaded: loaded ?? this.loaded);
 }
 
 class WalletNotifier extends Notifier<WalletState> {
@@ -50,7 +51,7 @@ class WalletNotifier extends Notifier<WalletState> {
   WalletState build() => const WalletState(balance: 0, txs: [], cashback: 0);
 
   /// Replaces local figures with what the server holds.
-  void applyServer(num balance, List<Tx> txs) => state = state.copyWith(balance: balance, txs: txs);
+  void applyServer(num balance, List<Tx> txs) => state = state.copyWith(balance: balance, txs: txs, loaded: true);
   void reset() => state = const WalletState(balance: 0, txs: [], cashback: 0);
 
   String _id() => 'tx${_n++}';

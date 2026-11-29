@@ -25,6 +25,11 @@ import '../features/me/legal_screens.dart';
 import '../features/wallet/beneficiaries_screen.dart';
 import '../features/wallet/tx_screens.dart';
 import '../features/wallet/wallet_screens.dart';
+import '../features/travel/travel_models.dart';
+import '../features/travel/travel_hub.dart';
+import '../features/travel/flight_screens.dart';
+import '../features/travel/hotel_screens.dart';
+import '../features/travel/trip_screens.dart';
 import '../features/wallet/send_money.dart';
 import '../features/market/cart_screens.dart';
 import 'app_shell.dart';
@@ -57,6 +62,32 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Old locations kept working.
       GoRoute(path: '/market', redirect: (c, s) => s.uri.query.isEmpty ? '/shop' : '/shop?${s.uri.query}'),
       GoRoute(path: '/me', redirect: (c, s) => '/more'),
+      GoRoute(path: '/travel', builder: (c, s) => TravelHubScreen(tab: int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0)),
+      GoRoute(path: '/travel/flights', builder: (c, s) => s.extra is FlightQuery ? FlightResultsScreen(query: s.extra! as FlightQuery) : const TravelHubScreen()),
+      GoRoute(path: '/travel/flights/book', builder: (c, s) => s.extra is FlightOffer ? FlightBookScreen(offer: s.extra! as FlightOffer) : const TravelHubScreen()),
+      GoRoute(
+        path: '/travel/hotels',
+        builder: (c, s) {
+          final e = s.extra;
+          return e is (HotelQuery, String) ? HotelResultsScreen(query: e.$1, cityName: e.$2) : const TravelHubScreen(tab: 1);
+        },
+      ),
+      GoRoute(
+        path: '/travel/hotels/detail',
+        builder: (c, s) {
+          final e = s.extra;
+          return e is (Hotel, HotelQuery) ? HotelDetailScreen(hotel: e.$1, query: e.$2) : const TravelHubScreen(tab: 1);
+        },
+      ),
+      GoRoute(
+        path: '/travel/hotels/book',
+        builder: (c, s) {
+          final e = s.extra;
+          return e is (HotelDetail, Room) ? HotelBookScreen(detail: e.$1, room: e.$2) : const TravelHubScreen(tab: 1);
+        },
+      ),
+      GoRoute(path: '/travel/trips', builder: (c, s) => const TripsScreen()),
+      GoRoute(path: '/travel/trip/:id', builder: (c, s) => TripDetailScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/wallet', builder: (c, s) => const WalletScreen()),
       GoRoute(path: '/cart', builder: (c, s) => const CartScreen()),
       GoRoute(

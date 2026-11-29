@@ -9,6 +9,7 @@ import '../../data/account.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../data/models.dart';
 import '../../data/state.dart';
 import 'tx_widgets.dart';
@@ -48,7 +49,7 @@ class WalletScreen extends ConsumerWidget {
                   const Spacer(),
                 ]),
                 const Gap(10),
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(hidden ? '₦ ••••••••' : money2(w.balance), style: T.moneyOf(36, color: Colors.white))),
+                !w.loaded ? const Shimmer(child: Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Bone(w: 190, h: 34, r: 10))) : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(hidden ? '₦ ••••••••' : money2(w.balance), style: T.moneyOf(36, color: Colors.white))),
                 const Gap(20),
                 Row(children: [
                   Expanded(child: _WalletAction(PhosphorIconsBold.plus, 'Add Money', () => context.push('/wallet/add'))),
@@ -61,10 +62,7 @@ class WalletScreen extends ConsumerWidget {
             ]),
           ),
           const Gap(14),
-          Row(children: [
-            Expanded(child: _Stat(icon: 'security', label: 'Held in Crystal Protect', value: money2(held))),
-            const HGap(12),
-          ]),
+          _Stat(icon: 'security', label: 'Held in Crystal Protect', value: money2(held)),
           const Gap(14),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -77,7 +75,9 @@ class WalletScreen extends ConsumerWidget {
           SectionHeader('Recent Activity', action: 'See All', onAction: () => context.push('/transactions'), padding: const EdgeInsets.only(bottom: 10)),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(children: [for (var i = 0; i < recent.length; i++) TxRow(recent[i], last: i == recent.length - 1)]),
+            child: !w.loaded
+                ? const Shimmer(child: Column(children: [Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow()), Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow()), Padding(padding: EdgeInsets.symmetric(vertical: 12), child: BoneRow())]))
+                : Column(children: [for (var i = 0; i < recent.length; i++) Reveal(index: i, child: TxRow(recent[i], last: i == recent.length - 1))]),
           ),
         ],
       ),
@@ -116,12 +116,11 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.all(14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        IconTile(icon, size: 40, bg: C.tint2),
-        const Gap(12),
-        Text(value, style: T.moneyOf(16, w: FontWeight.w800)),
-        const Gap(3),
-        Text(label, style: T.small.copyWith(fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Row(children: [
+        IconTile(icon, size: 44, bg: C.tint2),
+        const HGap(12),
+        Expanded(child: Text(label, style: T.bodyM)),
+        Text(value, style: T.moneyOf(16)),
       ]),
     );
   }

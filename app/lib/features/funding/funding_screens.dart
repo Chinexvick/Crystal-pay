@@ -15,6 +15,7 @@ import '../../core/security/validators.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/inputs.dart';
 import '../../data/account.dart';
 import '../../data/models.dart';
@@ -263,7 +264,7 @@ class _GatewayCheckoutState extends ConsumerState<GatewayCheckoutScreen> with Wi
         const Gap(16),
         const InfoBanner('Complete your payment in the page that opened. Come back here when you are done. We confirm it automatically.'),
         const Gap(20),
-        const Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.6, color: C.primary))),
+        const Center(child: BrandLoader(size: 46)),
         const Gap(10),
         Center(child: Text('Waiting for your payment…', style: T.small)),
         const Gap(24),
@@ -476,7 +477,7 @@ class _CctFundScreenState extends ConsumerState<CctFundScreen> {
       appBar: const AppTopBar(title: 'Your CCT Wallet'),
       body: i == null
           ? (_error == null
-              ? const Center(child: CircularProgressIndicator(color: C.primary))
+              ? const Shimmer(child: Padding(padding: EdgeInsets.all(Sp.page), child: Column(children: [BoneCard(padding: EdgeInsets.all(20), child: Column(children: [Bone(w: 160, h: 12), SizedBox(height: 18), Bone(w: 170, h: 170, r: 16), SizedBox(height: 18), Bone(h: 14), SizedBox(height: 8), Bone(w: 220, h: 14)])), SizedBox(height: 14), BoneCard(child: BoneRow())])))
               : EmptyState(icon: PhosphorIconsDuotone.warningCircle, title: 'Something went wrong', message: _error!, actionLabel: 'Try again', onAction: _load))
           : ListView(padding: const EdgeInsets.fromLTRB(Sp.page, 8, Sp.page, 40), children: [
               AppCard(

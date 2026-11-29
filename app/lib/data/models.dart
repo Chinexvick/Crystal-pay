@@ -2,7 +2,7 @@ import '../core/widgets/common.dart' show Status;
 
 // ───────────────────────── Transactions ─────────────────────────
 
-enum TxKind { airtime, data, electricity, tv, betting, internet, international, topup, withdraw, purchase, sale, refund, cctTopup, subscription, transfer }
+enum TxKind { airtime, data, electricity, tv, betting, internet, international, topup, withdraw, purchase, sale, refund, cctTopup, subscription, transfer, flight, hotel }
 
 extension TxKindX on TxKind {
   String get label => switch (this) {
@@ -21,6 +21,8 @@ extension TxKindX on TxKind {
         TxKind.cctTopup => 'Added via CCT',
         TxKind.subscription => 'Seller plan',
         TxKind.transfer => 'Transfer',
+        TxKind.flight => 'Flight',
+        TxKind.hotel => 'Hotel',
       };
 
   bool get isBill => index <= TxKind.international.index;

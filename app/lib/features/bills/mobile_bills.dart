@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/motion.dart';
 import '../../data/catalog.dart';
 import '../../data/account.dart';
 import '../../data/models.dart';
@@ -192,7 +193,7 @@ class _DataScreenState extends ConsumerState<DataScreen> {
               const Gap(10),
               const Gap(14),
               items.when(
-                loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 36), child: Center(child: CircularProgressIndicator(strokeWidth: 2.4, color: C.primary))),
+                loading: () => const RowsSkeleton(count: 4, padding: EdgeInsets.zero).sized(),
                 error: (e, _) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Column(children: [

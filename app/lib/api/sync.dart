@@ -26,12 +26,14 @@ TxKind _kind(String k) => switch (k) {
       'bill_tv' => TxKind.tv,
       'bill_internet' => TxKind.internet,
       'refund' => TxKind.refund,
+      'flight' => TxKind.flight,
+      'hotel' => TxKind.hotel,
       _ => TxKind.transfer,
     };
 
 NoteKind _noteKind(String k) => switch (k) {
       'wallet' => NoteKind.wallet,
-      'payment' => NoteKind.bill,
+      'payment' || 'travel' => NoteKind.bill,
       'security' => NoteKind.security,
       _ => NoteKind.promo,
     };

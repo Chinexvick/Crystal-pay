@@ -45,8 +45,16 @@ class UiScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
+    var mq = MediaQuery.of(context);
     const s = kUiScale;
+    // Some phones draw the 3-button navigation bar over the app but report no
+    // bottom inset. When the window fills the whole display and no inset is
+    // reported, reserve the usual 48dp so bottom buttons are never covered.
+    final view = View.of(context);
+    final fullHeight = view.display.size.height - view.physicalSize.height <= 2;
+    if (mq.viewPadding.bottom < 1 && mq.viewInsets.bottom < 1 && fullHeight) {
+      mq = mq.copyWith(padding: mq.padding.copyWith(bottom: 48), viewPadding: mq.viewPadding.copyWith(bottom: 48));
+    }
     final size = Size(mq.size.width / s, mq.size.height / s);
     return ClipRect(
       child: OverflowBox(

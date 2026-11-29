@@ -12,6 +12,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/inputs.dart';
+import '../../core/widgets/motion.dart';
 import '../../data/catalog.dart';
 import 'server_bills.dart';
 import '../../data/models.dart';
@@ -667,7 +668,7 @@ class ProcessingDialog extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
           decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(24)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(width: 44, height: 44, child: CircularProgressIndicator(strokeWidth: 3.6, color: C.primary, strokeCap: StrokeCap.round)),
+            const BrandLoader(size: 58),
             const Gap(18),
             Text('Processing…', style: T.title.copyWith(decoration: TextDecoration.none)),
             const Gap(4),
