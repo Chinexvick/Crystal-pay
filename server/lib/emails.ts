@@ -159,3 +159,24 @@ export const payoutAccountAdded = (name: string, d: { bank: string; account: str
   preheader: 'You can now withdraw to this account.', badge: 'Bank account', title: 'Bank account added',
   intro: hi(name), rows: [['Bank', d.bank], ['Account', d.account], ['Name', d.accountName], ['When', when()]], note: NOT_YOU,
 });
+
+// ───── travel ─────
+const dt = (iso: string) => new Date(iso + (iso.endsWith('Z') ? '' : 'Z')).toLocaleString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+export const flightBooked = (name: string, d: { pnr: string; route: string; legs: { from: string; to: string; depart: string; arrive: string; flight: string }[]; passengers: string[]; cabin: string; seats: string[]; amount: number; balance: number; test?: boolean }): Mail => mail(`Flight confirmed · ${d.route} · ${d.pnr}`, {
+  preheader: `Your booking reference is ${d.pnr}.`, badge: 'Booking confirmed', title: `You are going to ${d.route.split('→').pop()!.trim()}`,
+  intro: `${hi(name)}<br>Your flight is booked. Keep the reference below for check-in.${d.test ? '<br><b>Test mode:</b> this is a sandbox booking, no real ticket was issued.' : ''}`,
+  hero: { label: 'Booking reference', value: d.pnr },
+  rows: [...d.legs.map((l, i): Row => [i ? 'Return' : 'Outbound', `${l.from} → ${l.to} · ${l.flight} · ${dt(l.depart)}`]), ['Passengers', d.passengers.join(', ')], ['Cabin', d.cabin], ...(d.seats.length ? ([['Seats', d.seats.join(', ')]] as Row[]) : []), ['Paid from wallet', naira(d.amount)], ['Wallet balance', naira(d.balance)], ['Booked', when()]],
+  note: { title: 'Before you fly', text: 'Arrive at the airport at least 2 hours before a domestic flight and 3 hours before an international one. Carry a valid ID or passport.' },
+});
+export const hotelBooked = (name: string, d: { ref: string; hotel: string; city: string; room: string; checkIn: string; checkOut: string; nights: number; guests: number; amount: number; balance: number; refundable: boolean; test?: boolean }): Mail => mail(`Hotel confirmed · ${d.hotel} · ${d.ref}`, {
+  preheader: `${d.nights} night${d.nights > 1 ? 's' : ''} in ${d.city}.`, badge: 'Booking confirmed', title: `Your stay at ${d.hotel} is booked`,
+  intro: `${hi(name)}<br>Show the confirmation number below at check-in.${d.test ? '<br><b>Test mode:</b> this is a sandbox booking, no real reservation was made.' : ''}`,
+  hero: { label: 'Confirmation number', value: d.ref },
+  rows: [['Hotel', `${d.hotel}, ${d.city}`], ['Room', d.room], ['Check-in', d.checkIn], ['Check-out', d.checkOut], ['Length of stay', `${d.nights} night${d.nights > 1 ? 's' : ''}`], ['Guests', String(d.guests)], ['Cancellation', d.refundable ? 'Free until the day before check-in' : 'Non-refundable'], ['Paid from wallet', naira(d.amount)], ['Wallet balance', naira(d.balance)]],
+});
+export const travelCancelled = (name: string, d: { ref: string; title: string; refund: number; fee: number }): Mail => mail(`Booking ${d.ref} cancelled`, {
+  preheader: `${naira(d.refund)} returned to your wallet.`, badge: 'Booking cancelled', title: 'Your booking was cancelled',
+  intro: `${hi(name)}<br>We cancelled <b>${esc(d.title)}</b> and returned the money to your wallet.`,
+  hero: { label: 'Refunded to wallet', value: naira(d.refund) }, rows: [['Reference', d.ref], ...(d.fee ? ([['Cancellation fee', naira(d.fee)]] as Row[]) : []), ['Date', when()]],
+});

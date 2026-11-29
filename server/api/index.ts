@@ -8,6 +8,7 @@ import * as M from '../routes/me';
 import * as W from '../routes/money';
 import * as B from '../routes/bills';
 import * as C from '../routes/cct';
+import * as T from '../routes/travel';
 
 type H = (c: Ctx) => Promise<unknown> | unknown;
 const routes: { m: string; re: RegExp; keys: string[]; h: H; auth: boolean }[] = [];
@@ -55,6 +56,17 @@ add('GET', '/bills/providers', B.providers);
 add('GET', '/bills/plans', B.plans);
 add('POST', '/bills/validate', B.validate);
 add('POST', '/bills/pay', B.pay);
+
+add('GET', '/travel/airports', T.airports);
+add('GET', '/travel/cities', T.cities);
+add('GET', '/travel/flights/search', T.flightSearch);
+add('POST', '/travel/flights/book', T.flightBook);
+add('GET', '/travel/hotels/search', T.hotelSearch);
+add('GET', '/travel/hotels/:id', T.hotelDetail);
+add('POST', '/travel/hotels/book', T.hotelBook);
+add('GET', '/travel/bookings', T.myBookings);
+add('GET', '/travel/bookings/:id', T.bookingDetail);
+add('POST', '/travel/bookings/:id/cancel', T.cancelBooking);
 
 add('GET', '/cct/rate', C.rate);
 add('GET', '/cct/address', C.address);
